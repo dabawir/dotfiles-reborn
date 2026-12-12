@@ -1,0 +1,56 @@
+///---Types---///
+struct monitor {
+	xcb_randr_output_t id;
+	int16_t y,x;                    // X and Y.
+	uint16_t width,height;          // Width/Height in pixels.
+	uint32_t curws;                 // Current workspace for this monitor.
+	bool is_sticky;                 // Sticky workspace for this monitor.
+};
+typedef union {
+	const char** com;
+	const uint32_t i;
+} Arg;
+typedef struct {
+	unsigned int mod;
+	xcb_keysym_t keysym;
+	void (*func)(const Arg *);
+	const Arg arg;
+} key;
+typedef struct {
+	unsigned int mask, button;
+	void (*func)(const Arg *);
+	const Arg arg;
+	const bool root_only;
+} Button;
+struct sizepos {
+	int16_t x, y;
+	uint16_t width,height;
+};
+struct client {                     // Everything we know about a window.
+	struct monitor *monitor;        // The physical output this window is on.
+	struct client *prev, *next;     // Workspace focus order.
+	xcb_drawable_t id;              // ID of this window.
+	xcb_window_t leader;            // Client group from WM_CLIENT_LEADER.
+	int ws;                         // In which workspace this window belongs to.
+	int16_t x, y;                   // X/Y coordinate.
+	uint16_t width,height;          // Width,Height in pixels.
+	struct sizepos origsize;        // Original size if we're currently maxed.
+	uint16_t max_width, max_height,min_width, min_height, width_inc, height_inc,base_width, base_height;
+	uint8_t depth;                  // Pixel depth.
+	bool usercoord;                 // X,Y was set by -geom.
+	bool fixed,unkillable,vertmaxed,hormaxed,maxed,ignore_borders,iconic,needs_take_focus,input_focus;
+	uint8_t ignore_unmap;           // UnmapNotify events we generated ourselves; ignore that many.
+};
+struct winconf {                    // Window configuration data.
+	int16_t      x, y;
+	uint16_t     width,height;
+	uint8_t      stackmode;
+	xcb_window_t sibling;
+};
+struct conf {
+	int8_t borderwidth;             // Do we draw borders for non-focused window? If so, how large?
+	int8_t outer_border;            // The size of the outer border
+	uint32_t focuscol,unfocuscol,fixedcol,unkillcol,empty_col,fixed_unkil_col,outer_border_col;
+	bool inverted_colors;
+	bool enable_compton;
+} conf;
